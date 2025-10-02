@@ -18,7 +18,7 @@ public class Main {
 
         scanner.close();
         x.GBFS(raiz, objetivo);
-        System.out.println("");
+        System.out.println(" ");
         x.UCS(raiz, objetivo);
     }
 }

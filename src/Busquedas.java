@@ -28,7 +28,12 @@ public class Busquedas {
             close.add(actual);
 
             if(actual == objetivo){
+                int costo = 0;
+                for (char nodo : close) {
+                    costo += heuristicas.getOrDefault(nodo, 0);
+                }
                 System.out.println("Nodo encontrado: " + actual);
+                System.out.println("Costo final: " + costo);
                 return;
             }
 
@@ -58,9 +63,11 @@ public class Busquedas {
         PriorityQueue<AbstractMap.SimpleEntry<Character, Integer>> frontera =
                 new PriorityQueue<>(Comparator.comparingInt(Map.Entry::getValue));
 
-        Set<Character> visitados = new HashSet<>();
-
+        Set<Character> visitados = new LinkedHashSet<>();
+        Map<Character, Character> padres = new HashMap<>();
+        Map<Character, Integer> mejorCosto = new HashMap<>();
         frontera.add(new AbstractMap.SimpleEntry<>(raiz, 0));
+        padres.put(raiz, null);
 
         while (!frontera.isEmpty()) {
             AbstractMap.SimpleEntry<Character, Integer> actual = frontera.poll();
@@ -72,10 +79,20 @@ public class Busquedas {
 
             System.out.println("~~~ UCS ~~~");
             System.out.println("Visitados = " + visitados.toString());
-            System.out.println("frontera = " + frontera.toString());
+            System.out.println("Frontera = " + frontera.toString());
 
             if (nodoActual == objetivo) {
+                List<Character> camino = new ArrayList<>();
+                char nodo = objetivo;
+                while (nodo != raiz) {
+                    camino.add(nodo);
+                    nodo = padres.get(nodo);
+                }
+                camino.add(raiz);
+                Collections.reverse(camino);
+
                 System.out.println("Se encontro el nodo objetivo: " + nodoActual);
+                System.out.println("Camino optimo: " + camino.toString());
                 System.out.println("Costo total: " + costoActual);
                 return;
             }
@@ -89,7 +106,11 @@ public class Busquedas {
                 int nuevoCosto = costoActual + costoArista;
 
                 if (!visitados.contains(destino)) {
-                    frontera.add(new AbstractMap.SimpleEntry<>(destino, nuevoCosto));
+                    if (!mejorCosto.containsKey(destino) || nuevoCosto < mejorCosto.get(destino)) {
+                        frontera.add(new AbstractMap.SimpleEntry<>(destino, nuevoCosto));
+                        padres.put(destino, nodoActual);
+                        mejorCosto.put(destino, nuevoCosto);
+                    }
                 }
             }
         }
